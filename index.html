@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMONX Gaming Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial,sans-serif}
+header{background:#101a2b;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #263d5e}
+.logo{font-size:30px;font-weight:900;letter-spacing:3px}
+.logo span{color:#168bff}
+button{cursor:pointer;border:0;border-radius:8px;padding:12px 18px;font-weight:bold}
+.cart{background:#168bff;color:white}
+.hero{text-align:center;padding:85px 15px;background:radial-gradient(ellipse,#124c89,#080d18 70%)}
+.hero h1{font-size:clamp(38px,8vw,68px);margin:10px}
+.hero h1 span{color:#168bff}
+.hero p{color:#bdcce0}
+.shop{padding:45px 6%;max-width:1200px;margin:auto}
+h2{font-size:30px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.filters button{background:#18263c;color:white}
+.filters button.active{background:#168bff}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.product{background:#111c2e;border:1px solid #293d5c;border-radius:13px;padding:18px}
+.picture{height:140px;background:#1a2e49;border-radius:10px;display:grid;place-items:center;font-size:65px}
+.product h3{margin-bottom:5px}
+.product p{color:#aabbd2;font-size:14px}
+.price{font-size:22px;font-weight:bold;color:#55aaff;margin:15px 0}
+.add{background:#168bff;color:white;width:100%}
+.add:hover,.cart:hover{background:#0866c4}
+#basket{padding:25px 6%;background:#101a2b;display:none}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #34445a}
+footer{text-align:center;padding:35px;color:#8292a8;border-top:1px solid #263d5e}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">SIMON<span>X</span></div>
+ <button class="cart" onclick="showCart()">🛒 Warenkorb (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+ <p>WELCOME TO THE NEXT LEVEL</p>
+ <h1>PLAY. WIN. <span>REPEAT.</span></h1>
+ <p>Entdecke dein neues Gaming-Setup bei SIMONX.</p>
+ <button class="cart" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">JETZT SHOPPEN ↓</button>
+</section>
+
+<main class="shop" id="shop">
+ <h2>UNSER GAMING SHOP</h2>
+ <p style="color:#aabbd2">Finde deine perfekte Gaming-Ausrüstung.</p>
+ <div class="filters">
+  <button class="active" onclick="filter('Alle',this)">Alle</button>
+  <button onclick="filter('Tastaturen',this)">⌨️ Tastaturen</button>
+  <button onclick="filter('Mäuse',this)">🖱️ Mäuse</button>
+  <button onclick="filter('Monitore',this)">🖥️ Monitore</button>
+ </div>
+ <div class="products" id="products"></div>
+</main>
+
+<section id="basket">
+ <h2>🛒 Dein Warenkorb</h2>
+ <div id="items"></div>
+ <h3>Gesamt: <span id="total">0,00 €</span></h3>
+ <button class="cart" onclick="alert('Dies ist ein Demo-Shop. Bestellungen und Zahlungen sind noch nicht aktiviert.')">Zur Kasse</button>
+ <button onclick="document.getElementById('basket').style.display='none'">Schließen</button>
+</section>
+
+<footer>
+ <div class="logo">SIMON<span style="color:#168bff">X</span></div>
+ <p>PLAY WITHOUT LIMITS.</p>
+ <p>© 2026 SIMONX Gaming Store</p>
+ <p>Demo-Shop – Beispielprodukte und Beispielpreise.</p>
+</footer>
+
+<script>
+const products=[
+ {id:1,name:"SIMONX Phantom 60",cat:"Tastaturen",price:89.99,emoji:"⌨️",desc:"Mechanische RGB Gaming-Tastatur"},
+ {id:2,name:"SIMONX Pro RGB",cat:"Tastaturen",price:119.99,emoji:"⌨️",desc:"Gaming Keyboard mit RGB"},
+ {id:3,name:"SIMONX Shadow X",cat:"Mäuse",price:49.99,emoji:"🖱️",desc:"Präzise Gaming-Maus"},
+ {id:4,name:"SIMONX Ultra Mouse",cat:"Mäuse",price:69.99,emoji:"🖱️",desc:"Kabellose Gaming-Maus"},
+ {id:5,name:"SIMONX Vision 27",cat:"Monitore",price:229.99,emoji:"🖥️",desc:"27 Zoll Gaming-Monitor"},
+ {id:6,name:"SIMONX UltraWide",cat:"Monitore",price:349.99,emoji:"🖥️",desc:"Ultrawide Gaming Display"}
+];
+let basket={};
+function money(n){return n.toFixed(2).replace(".",",")+" €"}
+function render(category="Alle"){
+ document.getElementById("products").innerHTML=products.filter(p=>category==="Alle"||p.cat===category).map(p=>`
+ <article class="product">
+ <div class="picture">${p.emoji}</div>
+ <h3>${p.name}</h3><p>${p.desc}</p>
+ <div class="price">${money(p.price)}</div>
+ <button class="add" onclick="add(${p.id})">+ In den Warenkorb</button>
+ </article>`).join("");
+}
+function filter(cat,btn){
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");render(cat);
+}
+function add(id){basket[id]=(basket[id]||0)+1;update(); }
+function update(){
+ document.getElementById("count").textContent=Object.values(basket).reduce((a,b)=>a+b,0);
+ let entries=products.filter(p=>basket[p.id]);
+ document.getElementById("items").innerHTML=entries.length?entries.map(p=>`
+ <div class="item"><span>${p.name} × ${basket[p.id]}</span>
+ <span>${money(p.price*basket[p.id])}
+ <button onclick="change(${p.id},-1)">−</button>
+ <button onclick="change(${p.id},1)">+</button></span></div>`).join(""):"Dein Warenkorb ist leer.";
+ document.getElementById("total").textContent=money(entries.reduce((s,p)=>s+p.price*basket[p.id],0));
+}
+function change(id,n){basket[id]+=n;if(basket[id]<=0)delete basket[id];update()}
+function showCart(){document.getElementById("basket").style.display="block";update();document.getElementById("basket").scrollIntoView({behavior:"smooth"})}
+render();update();
+</script>
+</body>
+</html>
